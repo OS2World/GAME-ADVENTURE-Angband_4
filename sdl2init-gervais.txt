@@ -1,0 +1,9 @@
+window-display:0:0
+window-full-rect:0:0:0:1024:720
+window-fullscreen:0:false
+window-wallpaper-mode:0:none
+window-graphics-id:0:3
+window-tile-scale:0:width:1
+window-tile-scale:0:height:1
+
+subwindow-window:0:0:1

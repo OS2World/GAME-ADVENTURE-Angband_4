@@ -1,0 +1,63 @@
+# Makefile.os2 -- Angband 4.2.6, GCC 9.2 / kLIBC / ncurses (Strategy A)
+#
+# Requires: ncurses port for ArcaOS (headers and lib under $(UNIXROOT)/usr/)
+#
+# Run from the src\ directory via compile-gcu.cmd.
+# The executable is placed at ../angband.exe (one level up, next to lib/).
+
+# Force 'all' as default goal before Makefile.inc introduces its own first target
+.DEFAULT_GOAL := all
+
+include Makefile.inc
+
+# ---- Toolchain -------------------------------------------------------
+
+CC = gcc
+
+# UNIXROOT is set by kLIBC environment (e.g. C:/usr or C:/)
+NCURSES_INC = $(UNIXROOT)/usr/include
+NCURSES_LIB = $(UNIXROOT)/usr/lib
+
+CFLAGS = -O2 -Zomf -I. -I$(NCURSES_INC) \
+	-Wall \
+	-Wno-unknown-pragmas \
+	-Wno-unused-parameter \
+	-Wno-missing-field-initializers \
+	-Wno-redundant-decls \
+	-Wno-pointer-sign \
+	-Wno-write-strings \
+	-Wno-implicit-fallthrough \
+	-DUSE_GCU \
+	-DUSE_NCURSES \
+	-DALLOW_BORG \
+	-DPRIVATE_USER_PATH="\"~/.config\""
+
+# -Zstack value is in kilobytes
+LDFLAGS = -Zomf -Zstack 512
+
+# ---- Output ----------------------------------------------------------
+
+EXE = ../bin-gcu/angband.exe
+
+# ---- Object list -----------------------------------------------------
+
+OBJS = $(BASEOBJS) main.o main-gcu.o
+
+# ---- Targets ---------------------------------------------------------
+
+.PHONY: all clean
+
+all: $(EXE)
+
+$(EXE): $(OBJS)
+	gcc $(LDFLAGS) -o $@ $(OBJS) $(NCURSES_LIB)/ncurses.a
+
+clean:
+	-del *.o 2>NUL
+	-del borg\*.o 2>NUL
+	-del $(EXE) 2>NUL
+
+# ---- Compile rule ----------------------------------------------------
+
+%.o: %.c
+	gcc $(CFLAGS) -o $@ -c $<

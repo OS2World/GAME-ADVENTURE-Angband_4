@@ -1,0 +1,72 @@
+# Makefile.sdl2 -- Angband 4.2.6, GCC 9.2 / kLIBC / SDL2 (Strategy B)
+#
+# Requires: SDL2, SDL2_ttf, SDL2_image ports for ArcaOS
+# Run from src\ via compile-sdl2.cmd
+
+.DEFAULT_GOAL := all
+
+include Makefile.inc
+
+# ---- Toolchain -------------------------------------------------------
+
+CC = gcc
+
+SDL2_INC = $(UNIXROOT)/usr/include
+SDL2_LIB = $(UNIXROOT)/usr/lib
+
+CFLAGS = -O2 -Zomf -I. -I$(SDL2_INC) -I$(SDL2_INC)/SDL2 \
+	-Wall \
+	-Wno-unknown-pragmas \
+	-Wno-unused-parameter \
+	-Wno-missing-field-initializers \
+	-Wno-redundant-decls \
+	-Wno-pointer-sign \
+	-Wno-write-strings \
+	-Wno-implicit-fallthrough \
+	-Wno-pedantic \
+	-DUSE_SDL2 \
+	-DSOUND \
+	-DSOUND_SDL2 \
+	-DALLOW_BORG \
+	-DPRIVATE_USER_PATH="\"~/.config\""
+
+# -Zmt links thread-safe kLIBC (SDL2 is multithreaded)
+LDFLAGS = -Zomf -Zstack 512 -Zmt
+
+# ---- Output ----------------------------------------------------------
+
+EXE = ../bin-sdl2/angband.exe
+
+# ---- Object list -----------------------------------------------------
+
+SDL2OBJS = main-sdl2.o sdl2/pui-ctrl.o sdl2/pui-dlg.o sdl2/pui-misc.o
+
+OBJS = $(BASEOBJS) main.o $(SDL2OBJS) snd-sdl.o
+
+# ---- Targets ---------------------------------------------------------
+
+.PHONY: all clean
+
+all: $(EXE)
+
+$(EXE): $(OBJS)
+	gcc $(LDFLAGS) -o $@ $(OBJS) \
+		$(SDL2_LIB)/SDL2main.a \
+		$(SDL2_LIB)/SDL2_dll.a \
+		$(SDL2_LIB)/SDL2_ttf_dll.a \
+		$(SDL2_LIB)/SDL2_image_dll.a \
+		$(SDL2_LIB)/SDL2_mixer_dll.a
+
+clean:
+	-del *.o 2>NUL
+	-del sdl2\*.o 2>NUL
+	-del borg\*.o 2>NUL
+	-del $(EXE) 2>NUL
+
+# ---- Compile rules ---------------------------------------------------
+
+sdl2/%.o: sdl2/%.c
+	gcc $(CFLAGS) -o $@ -c $<
+
+%.o: %.c
+	gcc $(CFLAGS) -o $@ -c $<
